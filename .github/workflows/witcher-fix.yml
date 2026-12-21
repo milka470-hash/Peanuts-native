@@ -1,0 +1,48 @@
+name: Witcher Fix APK
+
+on:
+  push:
+    branches: [witcher-fix-0221]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: android-actions/setup-android@v4.0.4
+        with:
+          cmdline-tools-version: "14742923"
+      - name: Android SDK
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Build packer
+        run: |
+          zsh android/ondevice/build.sh "$RUNNER_TEMP/peanuts-work"
+          peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/peanuts-work" zbic
+
+      - name: Build APK
+        run: |
+          cd android/app
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/peanuts-work/stage" -PnxGames=01003D100E9C6000 -PnxApp=witcherfix apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Witcher-Fix-APK
+          path: android/app/out/*.apk
