@@ -40,7 +40,7 @@ jobs:
         run: |
           cd android/app
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          ./gradlew -PnxPackStage="$RUNNER_TEMP/peanuts-work/stage" -PnxGames=01003D100E9C6000 -PnxApp=witcherfix apk
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/peanuts-work/stage" -PnxGames=01003D100E9C6000 -PnxApp=peanuts -PnxAppId=witcherfix2 apk
 
       - uses: actions/upload-artifact@v4
         with:
