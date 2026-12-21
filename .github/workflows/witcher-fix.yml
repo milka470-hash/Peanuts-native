@@ -34,6 +34,7 @@ jobs:
       - name: Build packer
         run: |
           zsh android/ondevice/build.sh "$RUNNER_TEMP/peanuts-work"
+          peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/peanuts-work" zbic
 
       - name: Build APK
         run: |
